@@ -4,12 +4,13 @@ import crop.Crop;
 import farmsupply.FarmSupply;
 import inventoryitem.InventoryItem;
 import livestock.Livestock;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Scanner;
 
 public class Main {
-    private static final List<InventoryItem> inventory = new ArrayList<>();
+    private static InventoryItem itemOne;
+    private static InventoryItem itemTwo;
+    private static InventoryItem itemThree;
+    private static int itemCount = 0;
     private static final Scanner input = new Scanner(System.in);
 
     public static void main(String[] args) {
@@ -47,6 +48,11 @@ public class Main {
     }
 
     private static void addItem() {
+        if (itemCount == 3) {
+            System.out.println("The inventory is full. You cannot add more items.");
+            return;
+        }
+
         System.out.println("\nItem type: 1. Crop  2. Livestock  3. Farm supply");
         System.out.print("Choose a type: ");
         String type = input.nextLine().trim();
@@ -68,24 +74,35 @@ public class Main {
             item = new FarmSupply(name, quantity, unit, readText("What is it used for? "));
         }
 
-        inventory.add(item);
+        if (itemCount == 0) {
+            itemOne = item;
+        } else if (itemCount == 1) {
+            itemTwo = item;
+        } else {
+            itemThree = item;
+        }
+        itemCount++;
         System.out.println("Added: " + item);
     }
 
     private static void showInventory() {
-        if (inventory.isEmpty()) {
+        if (itemCount == 0) {
             System.out.println("Your inventory is empty.");
             return;
         }
 
         System.out.println("\n--- Current Inventory ---");
-        for (int index = 0; index < inventory.size(); index++) {
-            System.out.println((index + 1) + ". " + inventory.get(index));
+        System.out.println("1. " + itemOne);
+        if (itemCount >= 2) {
+            System.out.println("2. " + itemTwo);
+        }
+        if (itemCount >= 3) {
+            System.out.println("3. " + itemThree);
         }
     }
 
     private static void updateStock() {
-        if (inventory.isEmpty()) {
+        if (itemCount == 0) {
             System.out.println("Add an item before updating stock.");
             return;
         }
@@ -94,7 +111,7 @@ public class Main {
         int itemNumber;
         while (true) {
             itemNumber = readPositiveInteger("Item number to update: ");
-            if (itemNumber <= inventory.size()) {
+            if (itemNumber <= itemCount) {
                 break;
             }
             System.out.println("Choose an item number from the list.");
@@ -102,7 +119,14 @@ public class Main {
 
         // One InventoryItem reference can point to a Crop, Livestock, or FarmSupply.
         // This is polymorphism: Java calls the correct child class methods.
-        InventoryItem item = inventory.get(itemNumber - 1);
+        InventoryItem item;
+        if (itemNumber == 1) {
+            item = itemOne;
+        } else if (itemNumber == 2) {
+            item = itemTwo;
+        } else {
+            item = itemThree;
+        }
         System.out.println("1. Add stock  2. Remove stock");
         System.out.print("Choose an action: ");
         String action = input.nextLine().trim();
