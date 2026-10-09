@@ -23,12 +23,23 @@ public class Main {
             System.out.println("4. Exit");
             System.out.print("Choose an option: ");
 
-            switch (input.nextLine().trim()) {
-                case "1" -> addItem();
-                case "2" -> showInventory();
-                case "3" -> updateStock();
-                case "4" -> running = false;
-                default -> System.out.println("Please choose 1, 2, 3, or 4.");
+            String choice = input.nextLine().trim();
+            switch (choice) {
+                case "1":
+                    addItem();
+                    break;
+                case "2":
+                    showInventory();
+                    break;
+                case "3":
+                    updateStock();
+                    break;
+                case "4":
+                    running = false;
+                    break;
+                default:
+                    System.out.println("Please choose 1, 2, 3, or 4.");
+                    break;
             }
         }
 
@@ -48,11 +59,14 @@ public class Main {
         int quantity = readPositiveInteger("Quantity: ");
         String unit = readText("Unit (kg, bags, head, etc.): ");
 
-        InventoryItem item = switch (type) {
-            case "1" -> new Crop(name, quantity, unit, readText("Growing season: "));
-            case "2" -> new Livestock(name, quantity, unit, readText("Breed or animal type: "));
-            default -> new FarmSupply(name, quantity, unit, readText("What is it used for? "));
-        };
+        InventoryItem item;
+        if (type.equals("1")) {
+            item = new Crop(name, quantity, unit, readText("Growing season: "));
+        } else if (type.equals("2")) {
+            item = new Livestock(name, quantity, unit, readText("Breed or animal type: "));
+        } else {
+            item = new FarmSupply(name, quantity, unit, readText("What is it used for? "));
+        }
 
         inventory.add(item);
         System.out.println("Added: " + item);
@@ -86,6 +100,8 @@ public class Main {
             System.out.println("Choose an item number from the list.");
         }
 
+        // One InventoryItem reference can point to a Crop, Livestock, or FarmSupply.
+        // This is polymorphism: Java calls the correct child class methods.
         InventoryItem item = inventory.get(itemNumber - 1);
         System.out.println("1. Add stock  2. Remove stock");
         System.out.print("Choose an action: ");
