@@ -17,4 +17,6 @@ javac -d bin --source-path src src/main/Main.java
 java -cp bin main.Main
 ```
 
+OR just download the zip folder, then unzip it to your laptop
+
 The data is kept in memory while the program runs and is cleared when it exits.
