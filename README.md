@@ -17,4 +17,4 @@ javac -d bin --source-path src src/main/Main.java
 java -cp bin main.Main
 ```
 
-The data is kept in memory while the program runs and is cleared when it exits.
+Inventory data is loaded from `Inventory/inventory.csv` when the program starts and saved after each change. The file uses CSV format and is created automatically if it does not exist.

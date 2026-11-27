@@ -2,7 +2,7 @@ package crop;
 
 import inventoryitem.InventoryItem;
 
-// Here I used inheritance: Crop gets shared inventory features from InventoryItem.
+
 public class Crop extends InventoryItem {
     private final String growingSeason;
 
@@ -11,7 +11,7 @@ public class Crop extends InventoryItem {
         this.growingSeason = growingSeason;
     }
 
-    // Here I used polymorphism: this method replaces the parent class method.
+    
     @Override
     public String getCategory() {
         return "Crop";
@@ -20,5 +20,11 @@ public class Crop extends InventoryItem {
     @Override
     protected String getDetails() {
         return "Season: " + growingSeason;
+    }
+
+    
+    @Override
+    public String getDetailValue() {
+        return growingSeason;
     }
 }

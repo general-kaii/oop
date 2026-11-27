@@ -1,7 +1,7 @@
 package inventoryitem;
 
 public abstract class InventoryItem {
-    // Here I used encapsulation: these fields are private and can only be changed through methods.
+    
     private final String name;
     private final String unit;
     private int quantity;
@@ -12,10 +12,26 @@ public abstract class InventoryItem {
         this.unit = unit;
     }
 
-    // Here I used abstraction: each child class must provide these methods.
+    
     public abstract String getCategory();
 
     protected abstract String getDetails();
+
+    
+    public abstract String getDetailValue();
+
+    
+    public String getName() {
+        return name;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
 
     public void addStock(int amount) {
         quantity += amount;
@@ -27,6 +43,16 @@ public abstract class InventoryItem {
         }
         quantity -= amount;
         return true;
+    }
+
+    
+    public String toFileLine() {
+        return getCategory() + "|" + clean(name) + "|" + quantity + "|" + clean(unit) + "|" + clean(getDetailValue());
+    }
+
+    
+    private String clean(String text) {
+        return text.replace("|", "/");
     }
 
     @Override

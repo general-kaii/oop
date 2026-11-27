@@ -1,175 +1,116 @@
 package main;
 
-import crop.Crop;
-import farmsupply.FarmSupply;
+import filemanager.FileManager;
+import formpanel.FormPanel;
 import inventoryitem.InventoryItem;
-import livestock.Livestock;
-import java.util.Scanner;
+import inventorypanel.InventoryPanel;
+import stockpanel.StockPanel;
+import summarypanel.SummaryPanel;
+import theme.Theme;
+
+import javax.swing.BorderFactory;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.util.ArrayList;
+
+
+
+
+
 
 public class Main {
-    private static InventoryItem itemOne;
-    private static InventoryItem itemTwo;
-    private static InventoryItem itemThree;
-    private static int itemCount = 0;
-    private static final Scanner input = new Scanner(System.in);
+    
+    
+    private static final ArrayList<InventoryItem> items = new ArrayList<>();
+
+    private static InventoryPanel inventoryPanel;
+    private static SummaryPanel summaryPanel;
+    private static StockPanel stockPanel;
 
     public static void main(String[] args) {
-        boolean running = true;
-
-        while (running) {
-            System.out.println("\n=== Farmer Inventory ===");
-            System.out.println("1. Add an item");
-            System.out.println("2. View inventory");
-            System.out.println("3. Update stock");
-            System.out.println("4. Exit");
-            System.out.print("Choose an option: ");
-
-            String choice = input.nextLine().trim();
-            switch (choice) {
-                case "1":
-                    addItem();
-                    break;
-                case "2":
-                    showInventory();
-                    break;
-                case "3":
-                    updateStock();
-                    break;
-                case "4":
-                    running = false;
-                    break;
-                default:
-                    System.out.println("Please choose 1, 2, 3, or 4.");
-                    break;
-            }
-        }
-
-        System.out.println("Inventory closed.");
+        
+        SwingUtilities.invokeLater(Main::createWindow);
     }
 
-    private static void addItem() {
-        if (itemCount == 3) {
-            System.out.println("The inventory is full. You cannot add more items.");
-            return;
-        }
+    private static void createWindow() {
+        Theme.applyToPopups();
 
-        System.out.println("\nItem type: 1. Crop  2. Livestock  3. Farm supply");
-        System.out.print("Choose a type: ");
-        String type = input.nextLine().trim();
-        if (!type.equals("1") && !type.equals("2") && !type.equals("3")) {
-            System.out.println("Please choose a valid item type.");
-            return;
-        }
+        
+        JFrame frame = new JFrame("Farmer Inventory");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(900, 620);
+        frame.setLocationRelativeTo(null);
+        frame.getContentPane().setBackground(Theme.LIGHT_YELLOW);
 
-        String name = readText("Item name: ");
-        int quantity = readPositiveInteger("Quantity: ");
-        String unit = readText("Unit (kg, bags, head, etc.): ");
+        
+        FileManager.createFile();
+        items.addAll(FileManager.loadItems());
 
-        InventoryItem item;
-        if (type.equals("1")) {
-            item = new Crop(name, quantity, unit, readText("Growing season: "));
-        } else if (type.equals("2")) {
-            item = new Livestock(name, quantity, unit, readText("Breed or animal type: "));
-        } else {
-            item = new FarmSupply(name, quantity, unit, readText("What is it used for? "));
-        }
+        
+        inventoryPanel = new InventoryPanel(items);
+        summaryPanel = new SummaryPanel(frame, items);
+        stockPanel = new StockPanel(frame, items, Main::refreshAll);
+        FormPanel formPanel = new FormPanel(frame, items, Main::refreshAll);
 
-        if (itemCount == 0) {
-            itemOne = item;
-        } else if (itemCount == 1) {
-            itemTwo = item;
-        } else {
-            itemThree = item;
-        }
-        itemCount++;
-        System.out.println("Added: " + item);
+        
+        JPanel mainPanel = Theme.newPanel(new BorderLayout(10, 10));
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        mainPanel.add(formPanel, BorderLayout.NORTH);
+        mainPanel.add(inventoryPanel, BorderLayout.CENTER);
+        mainPanel.add(stockPanel, BorderLayout.SOUTH);
+
+        
+        frame.setLayout(new BorderLayout());
+        frame.add(createHeaderPanel(), BorderLayout.NORTH);
+        frame.add(summaryPanel, BorderLayout.WEST);
+        frame.add(mainPanel, BorderLayout.CENTER);
+        frame.add(createFooterPanel(), BorderLayout.SOUTH);
+
+        refreshAll();
+        frame.setVisible(true);
     }
 
-    private static void showInventory() {
-        if (itemCount == 0) {
-            System.out.println("Your inventory is empty.");
-            return;
-        }
-
-        System.out.println("\n--- Current Inventory ---");
-        System.out.println("1. " + itemOne);
-        if (itemCount >= 2) {
-            System.out.println("2. " + itemTwo);
-        }
-        if (itemCount >= 3) {
-            System.out.println("3. " + itemThree);
-        }
+    
+    private static void refreshAll() {
+        inventoryPanel.refresh();
+        summaryPanel.refresh();
+        stockPanel.refreshItemBox();
     }
 
-    private static void updateStock() {
-        if (itemCount == 0) {
-            System.out.println("Add an item before updating stock.");
-            return;
-        }
+    
+    private static JPanel createHeaderPanel() {
+        JPanel panel = new JPanel(new GridLayout(2, 1));
+        panel.setBackground(Theme.BLACK);
+        panel.setBorder(BorderFactory.createEmptyBorder(12, 15, 12, 15));
 
-        showInventory();
-        int itemNumber;
-        while (true) {
-            itemNumber = readPositiveInteger("Item number to update: ");
-            if (itemNumber <= itemCount) {
-                break;
-            }
-            System.out.println("Choose an item number from the list.");
-        }
+        JLabel title = new JLabel("Farmer Inventory");
+        title.setFont(new Font("SansSerif", Font.BOLD, 24));
+        title.setForeground(Theme.YELLOW);
 
-        // One InventoryItem reference can point to a Crop, Livestock, or FarmSupply.
-        // This is polymorphism: Java calls the correct child class methods.
-        InventoryItem item;
-        if (itemNumber == 1) {
-            item = itemOne;
-        } else if (itemNumber == 2) {
-            item = itemTwo;
-        } else {
-            item = itemThree;
-        }
-        System.out.println("1. Add stock  2. Remove stock");
-        System.out.print("Choose an action: ");
-        String action = input.nextLine().trim();
-        int amount = readPositiveInteger("Amount: ");
+        JLabel subtitle = new JLabel("Track your crops, livestock, and farm supplies");
+        subtitle.setForeground(Color.WHITE);
 
-        if (action.equals("1")) {
-            item.addStock(amount);
-            System.out.println("Updated: " + item);
-        } else if (action.equals("2")) {
-            if (item.removeStock(amount)) {
-                System.out.println("Updated: " + item);
-            } else {
-                System.out.println("There is not enough stock to remove that amount.");
-            }
-        } else {
-            System.out.println("Please choose 1 or 2. No stock was changed.");
-        }
+        panel.add(title);
+        panel.add(subtitle);
+        return panel;
     }
 
-    private static String readText(String prompt) {
-        while (true) {
-            System.out.print(prompt);
-            String value = input.nextLine().trim();
-            if (!value.isEmpty()) {
-                return value;
-            }
-            System.out.println("This value cannot be empty.");
-        }
-    }
+    
+    private static JPanel createFooterPanel() {
+        JPanel panel = new JPanel();
+        panel.setBackground(Theme.BLACK);
 
-    private static int readPositiveInteger(String prompt) {
-        while (true) {
-            System.out.print(prompt);
-            try {
-                int value = Integer.parseInt(input.nextLine().trim());
-                if (value > 0) {
-                    return value;
-                }
-            } catch (NumberFormatException exception) {
-                System.out.println("Enter a whole number greater than zero.");
-                continue;
-            }
-            System.out.println("Enter a whole number greater than zero.");
-        }
+        JLabel label = new JLabel("Farmer Inventory | Data is saved in data/inventory.txt");
+        label.setHorizontalAlignment(SwingConstants.CENTER);
+        label.setForeground(Theme.YELLOW);
+        panel.add(label);
+        return panel;
     }
 }
