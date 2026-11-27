@@ -17,4 +17,6 @@ javac -d bin --source-path src src/main/Main.java
 java -cp bin main.Main
 ```
 
+OR just download the zip folder, then unzip it to your laptop
+
 Inventory data is loaded from `Inventory/inventory.csv` when the program starts and saved after each change. The file uses CSV format and is created automatically if it does not exist.
