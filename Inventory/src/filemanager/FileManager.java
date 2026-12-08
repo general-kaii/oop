@@ -15,8 +15,8 @@ import java.util.Scanner;
 
 
 public class FileManager {
-    private static final String FOLDER_NAME = "data";
-    private static final String FILE_NAME = "data/inventory.txt";
+    private static final String FOLDER_NAME = "src/filemanager";
+    private static final String FILE_NAME = "src/filemanager/inventory.txt";
 
     
     

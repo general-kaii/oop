@@ -107,7 +107,7 @@ public class Main {
         JPanel panel = new JPanel();
         panel.setBackground(Theme.BLACK);
 
-        JLabel label = new JLabel("Farmer Inventory | Data is saved in data/inventory.txt");
+        JLabel label = new JLabel("Farmer Inventory | Data is saved in src/filemanager/inventory.txt");
         label.setHorizontalAlignment(SwingConstants.CENTER);
         label.setForeground(Theme.YELLOW);
         panel.add(label);
