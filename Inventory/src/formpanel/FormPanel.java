@@ -22,9 +22,9 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.util.ArrayList;
 
-
+// Form Panel: the "Add an Item" form. (replaces addItem() prompts)
 public class FormPanel extends JPanel {
-    
+    // The first choice is only a reminder. The user must pick a real one.
     private static final String[] UNITS = {"kg", "bags", "sacks", "tons", "head", "pieces", "boxes", "bottles", "liters", "dozen"};
     private static final String[] MONTHS = {"-- Select month --", "January", "February", "March", "April", "May", "June",
             "July", "August", "September", "October", "November", "December"};
@@ -32,7 +32,7 @@ public class FormPanel extends JPanel {
 
     private final JFrame frame;
     private final ArrayList<InventoryItem> items;
-    private final Runnable onChange; 
+    private final Runnable onChange; // tells Main to redraw the screen
 
     private final JRadioButton cropRadio;
     private final JRadioButton livestockRadio;
@@ -52,21 +52,21 @@ public class FormPanel extends JPanel {
         this.frame = frame;
         this.items = items;
         this.onChange = onChange;
-        setBackground(Theme.LIGHT_YELLOW);
+        setBackground(Theme.LIGHT_ORANGE);
         setBorder(Theme.titledBorder("Add an Item"));
 
-        
+        // JRadioButton: choose ONE item type. ButtonGroup makes them exclusive.
         cropRadio = new JRadioButton("Crop", true);
         livestockRadio = new JRadioButton("Livestock");
         supplyRadio = new JRadioButton("Farm supply");
         ButtonGroup typeGroup = new ButtonGroup();
 
-        
+        // Nested panel just for the three radio buttons.
         JPanel typePanel = Theme.newPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         JRadioButton[] radios = {cropRadio, livestockRadio, supplyRadio};
         for (JRadioButton radio : radios) {
-            radio.setBackground(Theme.LIGHT_YELLOW);
-            
+            radio.setBackground(Theme.LIGHT_ORANGE);
+            // Event handling: when a radio button is clicked, change the last label.
             radio.addActionListener(e -> updateDetailLabel());
             typeGroup.add(radio);
             typePanel.add(radio);
@@ -75,29 +75,29 @@ public class FormPanel extends JPanel {
         nameField = new JTextField();
         quantityField = new JTextField();
 
-        
-        
+        // JComboBox: pick a unit from a list.
+        // setEditable(false) means the user can only choose from the list, not type their own.
         unitBox = new JComboBox<>(UNITS);
         unitBox.setEditable(false);
 
         detailLabel = new JLabel();
         detailField = new JTextField();
 
-        
+        // For a crop, the growing season is picked with two drop-downs: month and season.
         monthBox = new JComboBox<>(MONTHS);
         seasonBox = new JComboBox<>(SEASONS);
         JPanel cropPanel = Theme.newPanel(new GridLayout(1, 2, 5, 0));
         cropPanel.add(monthBox);
         cropPanel.add(seasonBox);
 
-        
+        // CardLayout shows only ONE panel at a time: the crop drop-downs OR the text field.
         detailCards = new CardLayout();
         detailPanel = Theme.newPanel(detailCards);
         detailPanel.add(cropPanel, "crop");
         detailPanel.add(detailField, "text");
         updateDetailLabel();
 
-        
+        // GridLayout: label on the left, input on the right.
         JPanel fields = Theme.newPanel(new GridLayout(5, 2, 10, 8));
         fields.add(new JLabel("Item type:"));
         fields.add(typePanel);
@@ -110,7 +110,7 @@ public class FormPanel extends JPanel {
         fields.add(detailLabel);
         fields.add(detailPanel);
 
-        
+        // Button Panel
         JButton addButton = new JButton("Add Item");
         JButton clearButton = new JButton("Clear");
         Theme.styleButton(addButton);
@@ -135,7 +135,7 @@ public class FormPanel extends JPanel {
             return;
         }
 
-        
+        // A crop uses the month and season drop-downs. The other types use the text field.
         String detail;
         if (cropRadio.isSelected()) {
             if (monthBox.getSelectedIndex() == 0 || seasonBox.getSelectedIndex() == 0) {
@@ -157,7 +157,7 @@ public class FormPanel extends JPanel {
             return;
         }
 
-        
+        // Same inheritance/polymorphism idea: any of the three can be stored as an InventoryItem.
         InventoryItem item;
         if (cropRadio.isSelected()) {
             item = new Crop(name, quantity, unit, detail);
@@ -168,7 +168,7 @@ public class FormPanel extends JPanel {
         }
         items.add(item);
 
-        
+        // Append mode keeps the old lines. If the file was deleted, save everything again instead.
         if (FileManager.fileExists()) {
             FileManager.appendItem(item);
         } else {
@@ -191,7 +191,7 @@ public class FormPanel extends JPanel {
         updateDetailLabel();
     }
 
-    
+    // The last form label changes depending on the selected item type.
     private void updateDetailLabel() {
         if (cropRadio.isSelected()) {
             detailLabel.setText("Growing season:");

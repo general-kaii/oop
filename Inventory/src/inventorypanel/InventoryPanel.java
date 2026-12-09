@@ -11,7 +11,7 @@ import java.awt.BorderLayout;
 import java.awt.Font;
 import java.util.ArrayList;
 
-
+// Inventory Panel: shows the list of items. (replaces showInventory())
 public class InventoryPanel extends JPanel {
     private final ArrayList<InventoryItem> items;
     private final JTextArea inventoryArea;
@@ -19,22 +19,22 @@ public class InventoryPanel extends JPanel {
     public InventoryPanel(ArrayList<InventoryItem> items) {
         super(new BorderLayout());
         this.items = items;
-        setBackground(Theme.LIGHT_YELLOW);
+        setBackground(Theme.LIGHT_ORANGE);
         setBorder(Theme.titledBorder("Current Inventory"));
 
-        
+        // Black background with yellow text.
         inventoryArea = new JTextArea();
         inventoryArea.setEditable(false);
         inventoryArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
         inventoryArea.setBackground(Theme.BLACK);
-        inventoryArea.setForeground(Theme.YELLOW);
+        inventoryArea.setForeground(Theme.ORANGE);
 
         JScrollPane scrollPane = new JScrollPane(inventoryArea);
         scrollPane.setBorder(BorderFactory.createLineBorder(Theme.BLACK));
         add(scrollPane, BorderLayout.CENTER);
     }
 
-    
+    // Redraws the list.
     public void refresh() {
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < items.size(); i++) {

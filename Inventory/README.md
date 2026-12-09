@@ -27,14 +27,14 @@ OR just download the zip folder, then unzip it to your laptop
 
 ## File Handling
 
-The inventory is now saved to `src/filemanager/inventory.txt`, so the items are still there the next time you open the program. All the file code is in `FileManager.java` (folder `src/filemanager`), and both `Main` and `MainConsole` use it.
+The inventory is now saved to `data/inventory.txt`, so the items are still there the next time you open the program. All the file code is in `FileManager.java` (folder `src/filemanager`), and both `Main` and `MainConsole` use it.
 
-- **Create** - `createNewFile()` makes `src/filemanager/inventory.txt` when the program starts if it is missing.
+- **Create** - `createNewFile()` makes the `data` folder and `inventory.txt` when the program starts if they are missing.
 - **Read** - `Scanner` reads the file line by line when the program starts and turns each line back into a `Crop`, `Livestock`, or `FarmSupply`.
 - **Append** - adding a new item uses `FileWriter` in append mode, so the old lines stay.
 - **Write** - adding or removing stock overwrites the file with the new quantities (using try-with-resources).
 - **File info** - shows the name, absolute path, size, and if the file can be read or written.
-- **Delete** - deletes `src/filemanager/inventory.txt`.
+- **Delete** - deletes `inventory.txt`, then the `data` folder if it is empty.
 
 Each line in the file looks like this: `Crop|Corn|60|kg|Summer`
 

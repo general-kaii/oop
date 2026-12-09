@@ -15,11 +15,11 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.util.ArrayList;
 
-
+// Stock Panel: add or remove stock. (replaces updateStock() prompts)
 public class StockPanel extends JPanel {
     private final JFrame frame;
     private final ArrayList<InventoryItem> items;
-    private final Runnable onChange; 
+    private final Runnable onChange; // tells Main to redraw the screen
     private final JComboBox<String> itemBox;
     private final JTextField amountField;
 
@@ -28,7 +28,7 @@ public class StockPanel extends JPanel {
         this.frame = frame;
         this.items = items;
         this.onChange = onChange;
-        setBackground(Theme.LIGHT_YELLOW);
+        setBackground(Theme.LIGHT_ORANGE);
         setBorder(Theme.titledBorder("Update Stock"));
 
         itemBox = new JComboBox<>();
@@ -50,8 +50,8 @@ public class StockPanel extends JPanel {
         add(removeStockButton);
     }
 
-    
-    
+    // Rebuilds the "Item" drop-down so it matches the items in the list.
+    // It remembers which item was selected, so it does not jump back to item 1.
     public void refreshItemBox() {
         int selected = itemBox.getSelectedIndex();
         itemBox.removeAllItems();
@@ -75,10 +75,10 @@ public class StockPanel extends JPanel {
             return;
         }
 
-        
+        // The combo box position matches the position of the item in the list.
         InventoryItem item = items.get(itemBox.getSelectedIndex());
 
-        
+        // Polymorphism: item may be a Crop, Livestock, or FarmSupply. Java picks the right one.
         if (adding) {
             item.addStock(amount);
         } else if (!item.removeStock(amount)) {
@@ -86,7 +86,7 @@ public class StockPanel extends JPanel {
             return;
         }
 
-        
+        // The quantity changed, so overwrite the file with the new numbers.
         FileManager.saveAll(items);
 
         amountField.setText("");

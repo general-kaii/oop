@@ -8,16 +8,16 @@ import livestock.Livestock;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-
+// Lesson 4 update: items are saved to data/inventory.txt and loaded again when the program starts.
 public class MainConsole {
-    
+    // An ArrayList can grow, so there is no limit on how many items we can store.
     private static ArrayList<InventoryItem> items = new ArrayList<>();
     private static final Scanner input = new Scanner(System.in);
 
     public static void main(String[] args) {
         boolean running = true;
 
-        
+        // File handling: create the file if needed, then load the saved items.
         FileManager.createFile();
         loadSavedItems();
 
@@ -84,7 +84,7 @@ public class MainConsole {
 
         items.add(item);
 
-        
+        // Append mode keeps the old lines. If the file was deleted, save everything again instead.
         if (FileManager.fileExists()) {
             FileManager.appendItem(item);
         } else {
@@ -121,8 +121,8 @@ public class MainConsole {
             System.out.println("Choose an item number from the list.");
         }
 
-        
-        
+        // One InventoryItem reference can point to a Crop, Livestock, or FarmSupply.
+        // This is polymorphism: Java calls the correct child class methods.
         InventoryItem item = items.get(itemNumber - 1);
         System.out.println("1. Add stock  2. Remove stock");
         System.out.print("Choose an action: ");
@@ -145,7 +145,7 @@ public class MainConsole {
         }
     }
 
-    
+    // Reads the saved items from the file when the program starts.
     private static void loadSavedItems() {
         items = FileManager.loadItems();
         if (!items.isEmpty()) {

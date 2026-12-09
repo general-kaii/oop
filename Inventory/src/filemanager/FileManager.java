@@ -12,14 +12,14 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-
-
+// Lesson 4 (File Handling): all the file work is in this class,
+// so Main and MainConsole don't need to repeat the same try...catch blocks.
 public class FileManager {
-    private static final String FOLDER_NAME = "src/filemanager";
-    private static final String FILE_NAME = "src/filemanager/inventory.txt";
+    private static final String FOLDER_NAME = "data";
+    private static final String FILE_NAME = "data/inventory.txt";
 
-    
-    
+    // ----- CREATE -----
+    // Makes the data folder and inventory.txt if they are not there yet.
     public static void createFile() {
         File folder = new File(FOLDER_NAME);
         if (!folder.exists()) {
@@ -28,7 +28,7 @@ public class FileManager {
 
         try {
             File myFile = new File(FILE_NAME);
-            
+            // createNewFile() gives true if it made the file, false if it already exists
             if (myFile.createNewFile()) {
                 System.out.println("File created: " + myFile.getName());
             } else {
@@ -45,12 +45,12 @@ public class FileManager {
         return myFile.exists();
     }
 
-    
-    
-    
-    
+    // ----- WRITE -----
+    // Saves every item. FileWriter without "true" overwrites the old content,
+    // which is what we want here because the quantities may have changed.
+    // try-with-resources closes the writer by itself, even if there is an error.
     public static void saveAll(ArrayList<InventoryItem> items) {
-        new File(FOLDER_NAME).mkdir(); 
+        new File(FOLDER_NAME).mkdir(); // in case the folder was deleted
 
         try (FileWriter myWriter = new FileWriter(FILE_NAME)) {
             for (InventoryItem item : items) {
@@ -63,9 +63,9 @@ public class FileManager {
         }
     }
 
-    
-    
-    
+    // ----- APPEND -----
+    // The "true" in the constructor is append mode, so the old lines are kept
+    // and the new item is added at the end.
     public static void appendItem(InventoryItem item) {
         new File(FOLDER_NAME).mkdir();
 
@@ -78,9 +78,9 @@ public class FileManager {
         }
     }
 
-    
-    
-    
+    // ----- READ -----
+    // Reads the file line by line with Scanner and turns each line back into an item.
+    // An ArrayList is used so the inventory can hold as many items as we want.
     public static ArrayList<InventoryItem> loadItems() {
         ArrayList<InventoryItem> items = new ArrayList<>();
         File myFile = new File(FILE_NAME);
@@ -106,8 +106,8 @@ public class FileManager {
         return items;
     }
 
-    
-    
+    // Line format: category|name|quantity|unit|detail
+    // Returns null if the line is damaged, so the program does not crash.
     private static InventoryItem makeItem(String line) {
         String[] parts = line.split("\\|");
         if (parts.length != 5) {
@@ -135,7 +135,7 @@ public class FileManager {
         return null;
     }
 
-    
+    // ----- FILE INFORMATION -----
     public static String getFileInfo() {
         File myFile = new File(FILE_NAME);
         if (!myFile.exists()) {
@@ -148,7 +148,7 @@ public class FileManager {
         info += "\nWritable: " + myFile.canWrite();
         info += "\nFile size in bytes: " + myFile.length();
 
-        
+        // list() gives the names of the files inside the folder
         String[] names = new File(FOLDER_NAME).list();
         if (names != null) {
             info += "\nFiles in the " + FOLDER_NAME + " folder: " + names.length;
@@ -156,9 +156,9 @@ public class FileManager {
         return info;
     }
 
-    
-    
-    
+    // ----- DELETE -----
+    // Deletes inventory.txt, then tries to delete the data folder too.
+    // A folder can only be deleted when it is empty, so delete() gives false if something is still inside.
     public static String deleteSaveFile() {
         File myFile = new File(FILE_NAME);
         if (!myFile.exists()) {
