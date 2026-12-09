@@ -47,4 +47,4 @@ Only a small change was made to the inventory classes: `InventoryItem` got `toFi
 - **Growing season for crops:** the text box was replaced with two drop-downs, one for the month (January to December) and one for the season (Rainy, Sunny, Dry, Spring, Summer, Autumn, Winter). The two must be chosen before a crop can be added.
 - **Update Stock list:** shows the item number and name, like `1. Corn`.
 - **Split into smaller classes:** `Main.java` only builds the window now. Each part of the screen has its own class: `FormPanel` (add an item), `InventoryPanel` (the list), `StockPanel` (add or remove stock), and `SummaryPanel` (totals and file buttons). `GuiHelper` has the popup and number-reading helpers that the panels share.
-- **Yellow and black theme:** all the colors are in `Theme.java`, so you can change the whole look by editing the three colors at the top of that file.
+- **Modern green and cream theme:** shared colors and component styles are in `Theme.java`, including styled text fields, drop-downs, buttons, cards, the header, and the summary sidebar.

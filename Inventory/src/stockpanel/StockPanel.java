@@ -12,19 +12,22 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
+import java.awt.BorderLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.util.ArrayList;
 
-// Stock Panel: add or remove stock. (replaces updateStock() prompts)
+
 public class StockPanel extends JPanel {
     private final JFrame frame;
     private final ArrayList<InventoryItem> items;
-    private final Runnable onChange; // tells Main to redraw the screen
+    private final Runnable onChange; 
     private final JComboBox<String> itemBox;
     private final JTextField amountField;
 
     public StockPanel(JFrame frame, ArrayList<InventoryItem> items, Runnable onChange) {
-        super(new FlowLayout(FlowLayout.LEFT, 10, 5));
+        super(new BorderLayout());
         this.frame = frame;
         this.items = items;
         this.onChange = onChange;
@@ -32,26 +35,57 @@ public class StockPanel extends JPanel {
         setBorder(Theme.titledBorder("Update Stock"));
 
         itemBox = new JComboBox<>();
-        itemBox.setPreferredSize(new Dimension(200, 26));
+        itemBox.setPreferredSize(new Dimension(260, 36));
+        Theme.styleComboBox(itemBox);
         amountField = new JTextField(8);
+        amountField.setPreferredSize(new Dimension(100, 36));
+        Theme.styleTextField(amountField);
 
         JButton addStockButton = new JButton("Add Stock");
         JButton removeStockButton = new JButton("Remove Stock");
         Theme.styleButton(addStockButton);
-        Theme.styleButton(removeStockButton);
+        Theme.styleSecondaryButton(removeStockButton);
         addStockButton.addActionListener(e -> updateStock(true));
         removeStockButton.addActionListener(e -> updateStock(false));
 
-        add(new JLabel("Item:"));
-        add(itemBox);
-        add(new JLabel("Amount:"));
-        add(amountField);
-        add(addStockButton);
-        add(removeStockButton);
+        JLabel itemLabel = new JLabel("Item:");
+        JLabel amountLabel = new JLabel("Amount:");
+        Theme.styleLabel(itemLabel);
+        Theme.styleLabel(amountLabel);
+
+        JPanel controls = new JPanel(new GridBagLayout());
+        controls.setOpaque(false);
+        controls.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 5, 5, 5));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridy = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, 5, 0, 5);
+
+        gbc.gridx = 0;
+        gbc.weightx = 0;
+        controls.add(itemLabel, gbc);
+        gbc.gridx = 1;
+        gbc.weightx = 1;
+        controls.add(itemBox, gbc);
+        gbc.gridx = 2;
+        gbc.weightx = 0;
+        controls.add(amountLabel, gbc);
+        gbc.gridx = 3;
+        gbc.weightx = 0.25;
+        controls.add(amountField, gbc);
+        gbc.gridx = 4;
+        gbc.weightx = 0;
+        controls.add(addStockButton, gbc);
+        gbc.gridx = 5;
+        gbc.weightx = 0;
+        controls.add(removeStockButton, gbc);
+
+        add(controls, BorderLayout.CENTER);
     }
 
-    // Rebuilds the "Item" drop-down so it matches the items in the list.
-    // It remembers which item was selected, so it does not jump back to item 1.
+    
+    
     public void refreshItemBox() {
         int selected = itemBox.getSelectedIndex();
         itemBox.removeAllItems();
@@ -75,10 +109,10 @@ public class StockPanel extends JPanel {
             return;
         }
 
-        // The combo box position matches the position of the item in the list.
+        
         InventoryItem item = items.get(itemBox.getSelectedIndex());
 
-        // Polymorphism: item may be a Crop, Livestock, or FarmSupply. Java picks the right one.
+        
         if (adding) {
             item.addStock(amount);
         } else if (!item.removeStock(amount)) {
@@ -86,7 +120,7 @@ public class StockPanel extends JPanel {
             return;
         }
 
-        // The quantity changed, so overwrite the file with the new numbers.
+        
         FileManager.saveAll(items);
 
         amountField.setText("");
